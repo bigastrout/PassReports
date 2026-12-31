@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>I-90 Corridor Weather &amp; WSDOT Pass Cams</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b1120;
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px 28px;
+      min-height: 100vh;
+    }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #1e293b; padding-bottom: 12px; margin-bottom: 18px; gap: 12px;
+    }
+    .header h1 { font-size: 1.35rem; margin: 0; color: #38bdf8; }
+    .meta { font-size: 0.85rem; color: #94a3b8; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .btn {
+      background: #0284c7; color: #fff; border: none; border-radius: 6px;
+      padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+    }
+    .btn:hover { background: #0369a1; }
+    .btn-secondary {
+      background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    }
+    .btn-secondary:hover { background: #334155; }
+    .weather-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .card {
+      background: #131c31; border: 1px solid #26344d; border-radius: 10px; padding: 14px;
+    }
+    .station-top { display: flex; justify-content: space-between; color: #38bdf8; font-weight: 600; font-size: 0.92rem; }
+    .elev { color: #94a3b8; font-weight: 400; }
+    .temp { font-size: 2.4rem; font-weight: 700; margin: 8px 0 4px; }
+    .cold { color: #60a5fa; }
+    .mild { color: #fb923c; }
+    .details { color: #cbd5e1; font-size: 0.9rem; }
+    .forecast-list {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px; margin-bottom: 22px;
+    }
+    .period-title { font-weight: 700; color: #38bdf8; margin-bottom: 4px; font-size: 0.92rem; }
+    .period-body { font-size: 0.85rem; color: #cbd5e1; line-height: 1.45; }
+    .cam-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .cam-card {
+      background: #131c31; border: 1px solid #26344d; border-radius: 10px; overflow: hidden;
+    }
+    .cam-label { padding: 9px 12px; font-size: 0.88rem; font-weight: 600; color: #38bdf8; }
+    .cam-card img { width: 100%; display: block; background: #000; min-height: 180px; }
+    .footer {
+      font-size: 0.78rem; color: #94a3b8; text-align: center;
+      border-top: 1px solid #1e293b; padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>I-90 Corridor Weather &amp; WSDOT Pass Cams</h1>
+    <div class="meta">
+      <span id="updated">Loading...</span>
+      <button class="btn" onclick="refreshAll()">Refresh Now</button>
+      <button class="btn btn-secondary" id="fs-btn" onclick="toggleFullScreen()">Full Screen</button>
+    </div>
+  </div>
+
+  <div class="weather-grid" id="stations"></div>
+  <div class="forecast-list" id="forecast"></div>
+  <div class="cam-grid" id="cams"></div>
+
+  <div class="footer">
+    Weather observations and forecasts provided by the National Weather Service (NWS). Road camera images provided by WSDOT.
+  </div>
+
+  <script>
+    const NWS_HOST = "https://" + "api.weather.gov";
+    const WSDOT_HOST = "https://" + "images.wsdot.wa.gov";
+
+    const CAMERAS = [
+      { label: "MP 52.0 — Snoqualmie Summit", path: "/sc/090VC05200.jpg" },
+      { label: "MP 53.5 — East Snoqualmie Summit", path: "/sc/090VC05347.jpg" },
+      { label: "MP 54.5 — Hyak Hill", path: "/sc/090vc05450.jpg" },
+      { label: "MP 57.7 — Old Keechelus Snowshed", path: "/sc/090VC05771.jpg" },
+      { label: "MP 80.0 — Bullfrog", path: "/rweather/Medium_bullfrog.jpg" }
+    ];
+
+    function renderCameras() {
+      const bust = Date.now();
+      document.getElementById("cams").innerHTML = CAMERAS.map(c => `
+        <div class="cam-card">
+          <div class="cam-label">${c.label}</div>
+          <img src="${WSDOT_HOST}${c.path}?a=${bust}" alt="${c.label}">
+        </div>
+      `).join("");
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { headers: { "Accept": "application/geo+json" } });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }
+
+    function formatStation(data, name, elev) {
+      const p = data && data.properties;
+      if (!p) return { name, elev, valid: false, tempF: "--", windMph: 0, cond: "Unavailable" };
+      const tempC = p.temperature && p.temperature.value;
+      const windKmh = p.windSpeed && p.windSpeed.value;
+      return {
+        name, elev,
+        valid: tempC !== null,
+        tempF: tempC !== null ? Math.round((tempC * 9) / 5 + 32) : "--",
+        windMph: windKmh !== null ? Math.round(windKmh * 0.621371) : 0,
+        cond: p.textDescription || "Updated"
+      };
+    }
+
+    async function loadWeather() {
+      try {
+        const [ksmpRaw, kelnRaw, pts] = await Promise.all([
+          fetchJson(NWS_HOST + "/stations/KSMP/observations/latest"),
+          fetchJson(NWS_HOST + "/stations/KELN/observations/latest"),
+          fetchJson(NWS_HOST + "/points/47.424,-121.413")
+        ]);
+
+        const stations = [
+          formatStation(ksmpRaw, "Snoqualmie Pass (KSMP)", "2,873 ft"),
+          formatStation(kelnRaw, "Ellensburg (KELN)", "1,744 ft")
+        ];
+
+        document.getElementById("stations").innerHTML = stations.map(st => {
+          const cls = (st.valid && st.tempF <= 32) ? "cold" : "mild";
+          return `
+            <div class="card">
+              <div class="station-top"><span>${st.name}</span><span class="elev">${st.elev}</span></div>
+              <div class="temp ${cls}">${st.tempF}&deg;F</div>
+              <div class="details">${st.cond} &bull; Wind ${st.windMph} mph</div>
+            </div>
+          `;
+        }).join("");
+
+        if (pts && pts.properties && pts.properties.forecast) {
+          const fc = await fetchJson(pts.properties.forecast);
+          const periods = (fc.properties && fc.properties.periods || []).slice(0, 6);
+          document.getElementById("forecast").innerHTML = periods.map(p => `
+            <div class="card">
+              <div class="period-title">${p.name} (${p.temperature}&deg;${p.temperatureUnit})</div>
+              <div class="period-body">${p.detailedForecast}</div>
+            </div>
+          `).join("");
+        }
+
+        document.getElementById("updated").textContent =
+          "Updated " + new Date().toLocaleTimeString("en-US", { timeZone: "America/Los_Angeles" });
+      } catch (err) {
+        document.getElementById("updated").textContent = "Weather update issue (" + err.message + ")";
+      }
+    }
+
+    function refreshAll() {
+      document.getElementById("updated").textContent = "Refreshing...";
+      renderCameras();
+      loadWeather();
+    }
+
+    function toggleFullScreen() {
+      const btn = document.getElementById("fs-btn");
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+        btn.textContent = "Exit Full Screen";
+      } else {
+        document.exitFullscreen();
+        btn.textContent = "Full Screen";
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      const btn = document.getElementById("fs-btn");
+      if (btn) btn.textContent = document.fullscreenElement ? "Exit Full Screen" : "Full Screen";
+    });
+
+    refreshAll();
+    setInterval(renderCameras, 120000); // Refresh cameras every 2 mins
+    setInterval(loadWeather, 600000);   // Refresh weather every 10 mins
+  </script>
+</body>
+</html>
