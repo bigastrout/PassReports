@@ -223,20 +223,56 @@
 
     // I-90 Cameras from Snoqualmie Summit (MP 52) Eastbound to Ellensburg (MP 109.9)
     const CAMERAS = [
-      { mp: "MP 52.0", name: "Snoqualmie Summit",          path: "/sc/090VC05200.jpg" },
-      { mp: "MP 53.5", name: "East Snoqualmie Summit",     path: "/sc/090VC05347.jpg" },
-      { mp: "MP 54.5", name: "Hyak Hill",                  path: "/sc/090vc05450.jpg" },
-      { mp: "MP 55.1", name: "Hyak",                       path: "/sc/090VC05510.jpg" },
-      { mp: "MP 56.9", name: "Rocky Run Creek",            path: "/sc/090VC05688.jpg" },
-      { mp: "MP 57.7", name: "Old Keechelus Snowshed",     path: "/sc/090VC05771.jpg" },
-      { mp: "MP 58.2", name: "Avalanche Bridge",           path: "/sc/090VC05820.jpg" },
-      { mp: "MP 59.3", name: "Slide Curve",                path: "/sc/090VC05930.jpg" },
-      { mp: "MP 61.3", name: "Price Creek",                path: "/sc/090VC06130.jpg" },
-      { mp: "MP 63.0", name: "Cabin Creek",                path: "/sc/090VC06300.jpg" },
-      { mp: "MP 70.6", name: "Easton Hill",                path: "/sc/090VC07060.jpg" },
-      { mp: "MP 80.0", name: "Bullfrog",                   path: "/rweather/Medium_bullfrog.jpg" },
-      { mp: "MP 84.0", name: "Cle Elum",                   path: "/sc/090VC08400.jpg" },
-      { mp: "MP 106.4", name: "Ellensburg West (US 97)",   path: "/sc/090VC10640.jpg" }
+         // West Side Climb (North Bend to Summit)
+    { mp: "MP 33.2",  name: "North Bend",                  path: "/sc/090VC03326.jpg" },
+    { mp: "MP 37.75", name: "Homestead Valley Rd",         path: "/sc/090VC03775.jpg" },
+    { mp: "MP 45.2",  name: "Tinkham Road",                path: "/sc/090VC04526.jpg" },
+    { mp: "MP 46.8",  name: "Denny Creek",                 path: "/sc/090VC04680.jpg" },
+    { mp: "MP 48.1",  name: "Asahel Curtis",               path: "/sc/090VC04810.jpg" },
+    { mp: "MP 49.3",  name: "Rockdale",                    path: "/sc/090VC04938.jpg" },
+    { mp: "MP 51.3",  name: "Franklin Falls",              path: "/sc/090VC05130.jpg" },
+
+    // Summit & Hyak
+    { mp: "MP 52.0",  name: "Snoqualmie Summit",           path: "/sc/090VC05200.jpg" },
+    { mp: "MP 53.5",  name: "East Snoqualmie Summit",      path: "/sc/090VC05347.jpg" },
+    { mp: "MP 54.5",  name: "Hyak Hill",                   path: "/sc/090VC05450.jpg" },
+    { mp: "MP 55.1",  name: "Hyak",                        path: "/sc/090VC05517.jpg" },
+    { mp: "MP 55.2",  name: "Hyak East",                   path: "/sc/090VC05520.jpg" },
+
+    // East Side / Lake Keechelus to Cle Elum
+    { mp: "MP 56.9",  name: "Rocky Run Creek",             path: "/sc/090VC05688.jpg" },
+    { mp: "MP 57.7",  name: "Old Keechelus Snowshed",      path: "/sc/090VC05771.jpg" },
+    { mp: "MP 58.2",  name: "Avalanche Bridge",            path: "/sc/090VC05820.jpg" },
+    { mp: "MP 59.3",  name: "Slide Curve",                 path: "/sc/090VC05930.jpg" },
+    { mp: "MP 59.9",  name: "Resort Creek",                path: "/sc/090VC05990.jpg" },
+    { mp: "MP 60.5",  name: "Lake Keechelus Dam",          path: "/sc/090VC06050.jpg" },
+    { mp: "MP 61.1",  name: "Price Creek",                 path: "/sc/090vc06112.jpg" },
+    { mp: "MP 61.3",  name: "Animal Overcrossing",         path: "/sc/090VC06132.jpg" },
+    { mp: "MP 61.7",  name: "Stampede Pass",               path: "/sc/090VC06173.jpg" },
+    { mp: "MP 63.0",  name: "Stampede Pass Exit 62",       path: "/sc/090VC06297.jpg" },
+    { mp: "MP 69.8",  name: "Lake Easton",                 path: "/sc/090VC06978.jpg" },
+    { mp: "MP 70.6",  name: "Easton",                      path: "/sc/090VC07060.jpg" },
+    { mp: "MP 72.6",  name: "East Nelson",                 path: "/sc/090VC07266.jpg" },
+    { mp: "MP 73.1",  name: "West Nelson",                 path: "/sc/090VC07319.jpg" },
+    { mp: "MP 75.0",  name: "Big Creek",                   path: "/sc/090vc07505.jpg" },
+    { mp: "MP 76.4",  name: "Ensign Ranch",                path: "/sc/090vc07648.jpg" },
+    { mp: "MP 80.0",  name: "Bullfrog",                    path: "/rweather/Medium_bullfrog.jpg" },
+
+    // Cle Elum to Ellensburg / Kittitas
+    { mp: "MP 82.7",  name: "West Cle Elum Interchange",   path: "/sc/090VC08275.jpg" },
+    { mp: "MP 84.6",  name: "Cle Elum",                    path: "/sc/090VC08460.jpg" },
+    { mp: "MP 86.7",  name: "East of Cle Elum",            path: "/sc/090VC08671.jpg" },
+    { mp: "MP 89.4",  name: "Indian John Hill",            path: "/sc/090VC08940.jpg" },
+    { mp: "MP 92.1",  name: "Elk Heights",                 path: "/sc/090VC09212.jpg" },
+    { mp: "MP 93.6",  name: "Elk Heights Interchange",     path: "/sc/090VC09360.jpg" },
+    { mp: "MP 96.2",  name: "Rocky Canyon",                path: "/rweather/rocky_medium.jpg" },
+    { mp: "MP 101.0", name: "Thorp Hwy",                   path: "/sc/090VC10107.jpg" },
+    { mp: "MP 106.0", name: "Ellensburg West Interchange", path: "/sc/090VC10603.jpg" },
+    { mp: "MP 107.5", name: "Ellensburg",                  path: "/sc/090VC10753.jpg" },
+    { mp: "MP 110.0", name: "Ellensburg East Interchange", path: "/sc/090vc11000.jpg" },
+    { mp: "MP 113.0", name: "Olmstead State Park",         path: "/sc/090vc11291.jpg" },
+    { mp: "MP 115.4", name: "Kittitas Interchange",        path: "/sc/090vc11547.jpg" }
+
     ];
 
     let activeIndex = 0;
